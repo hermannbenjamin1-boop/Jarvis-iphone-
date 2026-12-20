@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S.">
+<link rel="manifest" href="manifest.json">
+<title>J.A.R.V.I.S.</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#101722;--line:#243244;--cyan:#83d9f5;--muted:#91a1b4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#132536 0%,#080b12 48%);color:#edf6fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.brand{letter-spacing:.22em;font-size:13px;font-weight:650}.sub{color:var(--muted);font-size:11px;letter-spacing:.12em;margin-top:5px}
+.status{font-size:11px;color:#a8e8d0;border:1px solid #285446;border-radius:20px;padding:7px 10px}
+.hero{display:flex;flex-direction:column;align-items:center;padding:24px 0 22px}
+.orb{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#19384b 0%,#102334 38%,#0a111c 66%,transparent 68%);filter:drop-shadow(0 0 25px #2a9bc455)}
+.orb:before,.orb:after{content:"";position:absolute;border:1px solid #5cc9ed66;border-radius:50%;inset:10px;box-shadow:inset 0 0 22px #4cc7ed22}
+.orb:after{inset:25px;border-color:#8adcf688}
+.orb.listening{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.045);filter:drop-shadow(0 0 38px #43c9ff99)}}
+.core{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e7fbff,#64c9ed 30%,#16759e 62%,#0a263b);box-shadow:0 0 30px #43caffaa,0 0 70px #258db955}
+.ready{margin-top:19px;color:var(--cyan);font-size:12px;letter-spacing:.2em}
+.hint{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
+.actions{display:flex;gap:10px;justify-content:center;margin:15px 0 24px}
+button{border:1px solid var(--line);background:#121c29;color:#eaf7fc;padding:12px 16px;border-radius:13px;font-size:14px}
+button.primary{background:linear-gradient(135deg,#16465d,#102b3c);border-color:#3a819d;color:#dff8ff}
+button:active{transform:scale(.98)}
+.panel{background:#0e1621d9;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.panelhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.13em;color:#b8d2df;margin-bottom:12px}
+#log{height:190px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;max-width:90%;white-space:pre-wrap}
+.user{align-self:flex-end;background:#173348}.jarvis{align-self:flex-start;background:#17212d;color:#dcebf2}
+.entry{display:flex;gap:8px;margin-top:12px}.entry input{min-width:0;flex:1;background:#080e17;border:1px solid var(--line);border-radius:12px;padding:13px;color:white;font-size:15px}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.memoryrow{display:flex;gap:8px;margin-top:10px}.memoryrow input{flex:1;min-width:0;background:#080e17;border:1px solid var(--line);border-radius:10px;padding:11px;color:white}
+footer{text-align:center;color:#64788b;font-size:10px;letter-spacing:.12em;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">J.A.R.V.I.S.</div><div class="sub">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="status" id="status">● BEREIT</div></header>
+<section class="hero">
+<div class="orb" id="orb"><div class="core"></div></div>
+<div class="ready" id="ready">SYSTEM BEREIT</div>
+<div class="hint" id="hint">Ich bin bereit. Wie kann ich helfen?</div>
+<div class="actions"><button class="primary" id="listen">🎙 Sprechen</button><button id="speakTest">🔊 Stimme testen</button></div>
+</section>
+<section class="panel">
+<div class="panelhead"><span>KOMMUNIKATION</span><button id="clear" style="padding:6px 9px;font-size:11px">Verlauf leeren</button></div>
+<div id="log"><div class="msg jarvis">Guten Tag. J.A.R.V.I.S. ist bereit. Du kannst mir eine Nachricht schreiben oder die Sprachfunktion testen.</div></div>
+<div class="entry"><input id="input" placeholder="Nachricht an J.A.R.V.I.S.…" autocomplete="off"><button class="primary" id="send">Senden</button></div>
+</section>
+<section class="panel">
+<div class="panelhead"><span>GEDÄCHTNIS</span><span id="memCount">0 EINTRÄGE</span></div>
+<div class="small">Informationen werden zunächst nur lokal auf diesem Gerät gespeichert.</div>
+<div class="memoryrow"><input id="memory" placeholder="Zum Beispiel: Mein Lieblingsessen ist Pizza"><button id="saveMem">Speichern</button></div>
+<div id="memList" class="small" style="margin-top:12px"></div>
+</section>
+<footer>J.A.R.V.I.S. · PROTOTYP 0.1 · LOKALER MODUS</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const log=$('log');
+let memories=JSON.parse(localStorage.getItem('jarvis_memories')||'[]');
+function addMsg(text,who='jarvis'){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function say(text){addMsg(text); if('speechSynthesis' in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.96;u.pitch=.92;speechSynthesis.speak(u)}}
+function renderMem(){ $('memCount').textContent=memories.length+' EINTRÄGE'; $('memList').textContent=memories.length?memories.map((m,i)=>(i+1)+'. '+m).join(' · '):'Noch keine Informationen gespeichert.'; }
+function respond(t){
+ const s=t.toLowerCase().trim();
+ if(/^(hallo|hi|hey|guten tag)/.test(s)) return 'Guten Tag. Ich bin J.A.R.V.I.S. Was kann ich für dich tun?';
+ if(s.includes('wie heißt')||s.includes('wer bist')) return 'Ich bin J.A.R.V.I.S., dein persönlicher Assistent im Aufbau.';
+ if(s.includes('uhrzeit')||s.includes('wie spät')) return 'Laut deinem Gerät ist es '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr.';
+ if(s.includes('datum')||s.includes('welcher tag')) return 'Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.';
+ if(s.startsWith('merke dir ')||s.startsWith('speichere ')){let m=t.replace(/^(merke dir|speichere)\s+/i,'');memories.push(m);localStorage.setItem('jarvis_memories',JSON.stringify(memories));renderMem();return 'Verstanden. Ich habe diese Information im lokalen Gedächtnis gespeichert: '+m}
+ if(s.includes('was weißt du über mich')||s.includes('gedächtnis')) return memories.length?'In meinem lokalen Gedächtnis steht: '+memories.join('; '):'Mein Gedächtnis ist noch leer. Du kannst mir Informationen über das Feld unten anvertrauen.';
+ if(s.includes('öffne ')||s.startsWith('starte ')) return 'Ich kann Apps in diesem Prototyp noch nicht beliebig fernsteuern. iOS erlaubt das nur über unterstützte App-Links, Kurzbefehle und Schnittstellen. Diese Funktion bauen wir gezielt aus.';
+ if(s.includes('hilfe')||s.includes('was kannst du')) return 'Im Prototyp kann ich dich begrüßen, Datum und Uhrzeit nennen und Informationen lokal speichern. Eine echte KI-Anbindung und weitere iPhone-Aktionen sind die nächsten Ausbaustufen.';
+ return 'Ich habe deine Nachricht verstanden, aber mein KI-Gehirn ist noch nicht verbunden. In dieser kostenlosen ersten Version funktionieren lokale Grundbefehle und das Gedächtnis. Für offene, intelligente Antworten brauchen wir später eine KI-Anbindung.';
+}
+function send(){let t=$('input').value.trim();if(!t)return;$('input').value='';addMsg(t,'user');say(respond(t))}
+$('send').onclick=send;$('input').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('clear').onclick=()=>{log.innerHTML='';addMsg('Der Gesprächsverlauf wurde geleert.')};
+$('saveMem').onclick=()=>{let t=$('memory').value.trim();if(!t)return;memories.push(t);localStorage.setItem('jarvis_memories',JSON.stringify(memories));$('memory').value='';renderMem();say('Information im lokalen Gedächtnis gespeichert.')};
+$('speakTest').onclick=()=>say('Sprachausgabe ist bereit. Ich bin J.A.R.V.I.S.');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('listen').onclick=()=>{
+ if(!SR){say('Spracherkennung wird in diesem Browser leider nicht unterstützt. Bitte teste die App in Safari oder nutze die Texteingabe.');return}
+ const r=new SR();r.lang='de-DE';r.interimResults=false;r.maxAlternatives=1;
+ $('orb').classList.add('listening');$('status').textContent='● HÖRE ZU';$('ready').textContent='ICH HÖRE ZU';
+ r.onresult=e=>{let t=e.results[0][0].transcript;addMsg(t,'user');say(respond(t))};
+ r.onerror=e=>say('Die Spracherkennung konnte nicht gestartet werden: '+e.error);
+ r.onend=()=>{$('orb').classList.remove('listening');$('status').textContent='● BEREIT';$('ready').textContent='SYSTEM BEREIT'};
+ try{r.start()}catch(e){say('Das Mikrofon ist gerade nicht verfügbar.')}
+};
+renderMem();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
